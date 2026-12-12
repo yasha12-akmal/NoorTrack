@@ -1,0 +1,210 @@
+/* ==========================================================================
+   NoorTrack Screens 8 (Reminders), 9 (Calendar), 10 (Profile & Settings)
+   Theme: Sage Green & Warm Cream
+   ========================================================================== */
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--white);
+  border: 1px solid var(--cream-300);
+}
+
+.reminder-row__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.switch-btn {
+  position: relative;
+  width: 50px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--cream-300);
+  background-color: var(--cream-200);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.switch-btn.is-on {
+  background-color: var(--sage-700);
+  border-color: var(--sage-700);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background-color: var(--white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease;
+}
+
+.switch-btn.is-on .switch-thumb {
+  transform: translateX(22px);
+}
+
+/* Calendar */
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-500);
+  padding-bottom: 6px;
+}
+
+.calendar-cell {
+  min-height: 64px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--cream-300);
+  background-color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px 4px;
+  transition: border-color 0.16s ease, transform 0.14s ease;
+}
+
+.calendar-cell.is-empty {
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-cell:not(.is-empty):hover {
+  border-color: var(--sage-400);
+  transform: translateY(-1px);
+}
+
+.calendar-cell.is-selected {
+  border-color: var(--sage-800);
+  background-color: var(--sage-50);
+  box-shadow: 0 0 0 2px rgba(51, 78, 59, 0.18);
+}
+
+.calendar-cell__num {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.calendar-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: var(--cream-300);
+}
+
+.calendar-dot.status-completed {
+  background-color: var(--sage-700);
+}
+
+.calendar-dot.status-partial {
+  background-color: var(--amber-500);
+}
+
+.calendar-dot.status-missed {
+  background-color: #c9b8a6;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cream-300);
+  font-size: 0.84rem;
+  color: var(--ink-700);
+}
+
+.calendar-habit-note {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--sage-50);
+  border: 1px solid var(--sage-200);
+  font-size: 16px;
+  color: var(--sage-800);
+}
+
+.calendar-layout .dash-card__muted,
+.calendar-layout .history-chip {
+  font-size: 16px;
+}
+
+/* Profile */
+.profile-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+}
+
+.profile-form .form-label {
+  font-size: 16px;
+}
+
+.profile-form .form-input,
+.profile-form select.form-input {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.profile-form .btn {
+  min-height: 52px;
+}
+
+.profile-prefs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+@media (max-width: 860px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-prefs-grid {
+    grid-template-columns: 1fr;
+  }
+}

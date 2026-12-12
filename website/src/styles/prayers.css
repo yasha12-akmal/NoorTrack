@@ -1,0 +1,352 @@
+/* ==========================================================================
+   NoorTrack Prayer Tracker (Screen 4) & Prayer History (Screen 5)
+   Theme: Sage Green & Warm Cream
+   ========================================================================== */
+
+.prayer-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(191, 212, 196, 0.34) 0%, transparent 40%),
+    var(--cream-100);
+}
+
+.prayer-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prayer-main {
+  padding: 40px 0 72px;
+}
+
+.prayer-container {
+  max-width: 920px;
+}
+
+.prayer-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.prayer-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.12;
+  margin-bottom: 6px;
+}
+
+.prayer-subtitle {
+  font-size: 1rem;
+  color: var(--ink-700);
+}
+
+.date-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.date-input {
+  padding: 9px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--cream-300);
+  background-color: var(--white);
+  color: var(--ink-900);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: var(--sage-600);
+  box-shadow: 0 0 0 3px rgba(70, 102, 79, 0.16);
+}
+
+.prayer-summary-card,
+.prayer-list-card,
+.history-selected-card {
+  background-color: var(--cream-50);
+  border: 1px solid var(--cream-300);
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 22px;
+}
+
+.prayer-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.prayer-summary-date {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin-bottom: 2px;
+}
+
+.prayer-summary-counts {
+  font-size: 0.94rem;
+  color: var(--ink-700);
+}
+
+.prayer-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prayer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--white);
+  border: 1px solid var(--cream-300);
+}
+
+.prayer-row.is-done {
+  background-color: var(--sage-50);
+  border-color: var(--sage-200);
+}
+
+.prayer-row__info,
+.prayer-row__toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.prayer-row__toggle {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.prayer-row__toggle:hover {
+  background-color: var(--sage-50);
+}
+
+.prayer-row__toggle:focus-visible {
+  outline: 3px solid var(--sage-600);
+  outline-offset: 2px;
+}
+
+.prayer-row__name {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.prayer-row__time {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--ink-500);
+}
+
+.prayer-row__check {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--sage-600);
+  display: grid;
+  place-items: center;
+  background-color: var(--white);
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.prayer-row__check.is-done {
+  background-color: var(--sage-700);
+  border-color: var(--sage-700);
+}
+
+.prayer-row__name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.prayer-row__time {
+  font-size: 0.86rem;
+  color: var(--ink-500);
+}
+
+.prayer-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.prayer-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background-color: var(--cream-200);
+  color: var(--ink-700);
+}
+
+.prayer-status.is-done {
+  background-color: var(--sage-100);
+  color: var(--sage-800);
+}
+
+/* History Specific */
+.period-toggle {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--cream-200);
+  border: 1px solid var(--cream-300);
+}
+
+.period-toggle__btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-700);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.period-toggle__btn.is-active {
+  background-color: var(--sage-700);
+  color: var(--cream-50);
+}
+
+.history-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.history-card__date {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.history-chip {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+}
+
+.history-chip.is-done {
+  background-color: var(--sage-100);
+  border: 1px solid var(--sage-200);
+  color: var(--sage-800);
+}
+
+.history-chip.is-missed {
+  background-color: var(--cream-200);
+  border: 1px solid var(--cream-300);
+  color: var(--ink-700);
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.history-day-card {
+  text-align: left;
+  background-color: var(--cream-50);
+  border: 1.5px solid var(--cream-300);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.15s ease;
+}
+
+.history-day-card:hover {
+  border-color: var(--sage-400);
+  transform: translateY(-1px);
+}
+
+.history-day-card.is-selected {
+  border-color: var(--sage-700);
+  background-color: var(--sage-50);
+}
+
+.history-day-card__date {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.history-day-card__score {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--sage-800);
+}
+
+.history-mini-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.history-mini-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.history-mini-dot.is-done {
+  background-color: var(--sage-700);
+  color: var(--cream-50);
+}
+
+.history-mini-dot.is-missed {
+  background-color: var(--cream-200);
+  color: var(--ink-500);
+}
+
+@media (max-width: 600px) {
+  .prayer-summary-card,
+  .prayer-list-card,
+  .history-selected-card {
+    padding: 18px;
+    border-radius: var(--radius-lg);
+  }
+}
