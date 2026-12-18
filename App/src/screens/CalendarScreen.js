@@ -70,8 +70,6 @@ export default function CalendarScreen() {
       if (done === 5) status = 'completed'
       else if (done > 0) status = 'partial'
       else status = 'missed'
-    } else if (key < todayKey) {
-      status = 'missed'
     }
     cells.push({ empty: false, day: d, key, status })
   }

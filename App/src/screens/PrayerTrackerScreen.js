@@ -9,25 +9,42 @@ import {
   getDateKey,
   getDayRecord,
   loadPrayerRecords,
-  PRAYER_META,
+  loadProfile,
   savePrayerRecords,
   shiftDateKey,
 } from '../utils/storage'
+import { getPrayerSchedule, loadSavedLocation } from '../utils/prayerTimes'
 
 export default function PrayerTrackerScreen() {
   const todayKey = getDateKey()
   const [selectedDate, setSelectedDate] = useState(todayKey)
   const [records, setRecords] = useState({})
+  const [coords, setCoords] = useState({ lat: 21.4225, lng: 39.8262 })
+  const [calcMethod, setCalcMethod] = useState('ISNA')
 
   useFocusEffect(
     useCallback(() => {
       loadPrayerRecords().then(setRecords)
+      loadSavedLocation().then((saved) => {
+        if (saved) setCoords(saved)
+      })
+      loadProfile().then((p) => {
+        if (p.calculationMethod) setCalcMethod(p.calculationMethod)
+      })
     }, [])
   )
 
+  const [y, m, d] = selectedDate.split('-').map(Number)
+  const { prayers: dynamicPrayers, sunrise } = getPrayerSchedule(
+    coords.lat,
+    coords.lng,
+    calcMethod,
+    new Date(y, m - 1, d)
+  )
+
   const dayRecord = getDayRecord(records, selectedDate)
-  const completedCount = PRAYER_META.filter((p) => dayRecord[p.id]).length
-  const progressPct = Math.round((completedCount / PRAYER_META.length) * 100)
+  const completedCount = dynamicPrayers.filter((p) => dayRecord[p.id]).length
+  const progressPct = Math.round((completedCount / dynamicPrayers.length) * 100)
 
   const togglePrayer = async (prayerId) => {
     const updated = {
@@ -80,8 +97,16 @@ export default function PrayerTrackerScreen() {
           </View>
         </View>
 
+        {/* Sunrise */}
+        <View style={[styles.card, { paddingVertical: 14 }]}>
+          <View style={[styles.rowBetween, { marginBottom: 0 }]}>
+            <Text style={styles.prayerName}>Sunrise</Text>
+            <Text style={styles.badge}>{sunrise}</Text>
+          </View>
+        </View>
+
         {/* Five Prayers */}
-        {PRAYER_META.map((prayer) => {
+        {dynamicPrayers.map((prayer) => {
           const done = dayRecord[prayer.id]
           return (
             <View

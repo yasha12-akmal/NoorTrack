@@ -302,6 +302,24 @@
   color: var(--cream-50);
 }
 
+.remember-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+
+.remember-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sage-700);
+  cursor: pointer;
+}
+
 .auth-switch {
   margin-top: 22px;
   text-align: center;

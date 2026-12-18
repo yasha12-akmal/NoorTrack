@@ -1,13 +1,13 @@
 import { ScrollView, StyleSheet, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { SidebarMenuButton } from './MobileSidebar'
+import AppHeader from './AppHeader'
 import { COLORS } from '../theme/tokens'
 
 export default function ScreenLayout({ eyebrow, title, children }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <AppHeader />
       <ScrollView contentContainerStyle={styles.container}>
-        <SidebarMenuButton />
         {Boolean(eyebrow) && <Text style={styles.eyebrow}>{eyebrow}</Text>}
         {Boolean(title) && <Text style={styles.title}>{title}</Text>}
         {children}
@@ -22,20 +22,21 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.cream100,
   },
   container: {
-    padding: 20,
-    paddingBottom: 32,
+    padding: 16,
+    paddingTop: 14,
+    paddingBottom: 24,
   },
   eyebrow: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.sage700,
     textTransform: 'uppercase',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   title: {
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: '700',
     color: COLORS.ink900,
-    marginBottom: 16,
+    marginBottom: 12,
   },
 })

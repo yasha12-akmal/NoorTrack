@@ -15,10 +15,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { BrandLogo } from '../components/Icons'
 import { COLORS, RADII } from '../theme/tokens'
 import {
+  hashPassword,
   loadAccounts,
   loadProfile,
+  loadRememberedEmail,
   saveAccounts,
   saveProfile,
+  saveRememberedEmail,
+  saveSession,
 } from '../utils/storage'
 
 function getPasswordChecks(password) {
@@ -74,12 +78,24 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
   const [touched, setTouched] = useState({ name: false, email: false, password: false })
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [rememberMe, setRememberMe] = useState(true)
   const [authError, setAuthError] = useState('')
 
   const handleBack = () => {
     navigation.replace('Onboarding', { initialSlide: 2 })
     return true
   }
+
+  useEffect(() => {
+    loadRememberedEmail().then((savedEmail) => {
+      if (savedEmail) {
+        setValues((prev) => ({ ...prev, email: savedEmail }))
+        setRememberMe(true)
+      } else {
+        setRememberMe(false)
+      }
+    })
+  }, [])
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', handleBack)
@@ -104,6 +120,7 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
     if (Object.keys(currentErrors).length > 0) return
 
     const cleanEmail = values.email.trim().toLowerCase()
+    const hashed = hashPassword(values.password)
     const accounts = await loadAccounts()
     const existingAccount = accounts.find((acc) => acc.email === cleanEmail)
 
@@ -116,9 +133,10 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
       const newAccount = {
         name: cleanName,
         email: cleanEmail,
-        password: values.password,
+        passwordHash: hashed,
       }
       await saveAccounts([...accounts, newAccount])
+      await saveSession({ name: cleanName, email: cleanEmail }, true)
 
       const existingProfile = await loadProfile()
       const nextProfile = {
@@ -137,10 +155,19 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
       setAuthError('No account found with this email. Please sign up first.')
       return
     }
-    if (existingAccount.password !== values.password) {
+    const matchesHash = existingAccount.passwordHash
+      ? existingAccount.passwordHash === hashed
+      : existingAccount.password === values.password
+    if (!matchesHash) {
       setAuthError('Incorrect password. Please try again.')
       return
     }
+
+    await saveRememberedEmail(existingAccount.email, rememberMe)
+    await saveSession(
+      { name: existingAccount.name, email: existingAccount.email },
+      rememberMe
+    )
 
     const existingProfile = await loadProfile()
     const nextProfile = {
@@ -254,6 +281,8 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
                 placeholderTextColor={COLORS.ink500}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                autoComplete="email"
+                textContentType="emailAddress"
                 value={values.email}
                 onChangeText={(t) => {
                   setValues((p) => ({ ...p, email: t }))
@@ -278,6 +307,8 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
                   }
                   placeholderTextColor={COLORS.ink500}
                   secureTextEntry={!showPassword}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  textContentType={mode === 'signup' ? 'newPassword' : 'password'}
                   value={values.password}
                   onChangeText={(t) => {
                     setValues((p) => ({ ...p, password: t }))
@@ -316,6 +347,21 @@ export default function AuthScreen({ navigation, onAuthSuccess }) {
                     </View>
                   ))}
                 </View>
+              )}
+              {mode === 'signin' && (
+                <TouchableOpacity
+                  style={styles.rememberRow}
+                  onPress={() => setRememberMe((prev) => !prev)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: rememberMe }}
+                >
+                  <Ionicons
+                    name={rememberMe ? 'checkbox' : 'square-outline'}
+                    size={22}
+                    color={rememberMe ? COLORS.sage700 : COLORS.ink500}
+                  />
+                  <Text style={styles.rememberText}>Remember Me</Text>
+                </TouchableOpacity>
               )}
             </View>
 
@@ -525,6 +571,18 @@ const styles = StyleSheet.create({
   },
   submitBtnDisabled: {
     opacity: 0.48,
+  },
+  rememberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 12,
+    minHeight: 44,
+  },
+  rememberText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.ink900,
   },
   submitBtnText: {
     fontSize: 17,

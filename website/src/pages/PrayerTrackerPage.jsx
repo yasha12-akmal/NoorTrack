@@ -5,10 +5,11 @@ import {
   getDateKey,
   getDayRecord,
   loadPrayerRecords,
-  PRAYER_META,
   savePrayerRecords,
   shiftDateKey,
 } from '../utils/prayerStorage'
+import { getPrayerSchedule, loadSavedLocation } from '../utils/prayerTimes'
+import { loadProfile } from './ProfilePage'
 
 export default function PrayerTrackerPage({
   onNavigateHome,
@@ -19,10 +20,21 @@ export default function PrayerTrackerPage({
   const [selectedDate, setSelectedDate] = useState(todayKey)
   const [records, setRecords] = useState(() => loadPrayerRecords())
 
+  const [y, m, d] = selectedDate.split('-').map(Number)
+  const selectedDateObj = new Date(y, m - 1, d)
+  const savedLoc = loadSavedLocation() || { lat: 21.4225, lng: 39.8262 }
+  const calcMethod = loadProfile().calculationMethod || 'ISNA'
+  const { prayers: dynamicPrayers, sunrise } = getPrayerSchedule(
+    savedLoc.lat,
+    savedLoc.lng,
+    calcMethod,
+    selectedDateObj
+  )
+
   const dayRecord = getDayRecord(records, selectedDate)
-  const completedCount = PRAYER_META.filter((p) => dayRecord[p.id]).length
-  const remainingCount = PRAYER_META.length - completedCount
-  const progressPct = Math.round((completedCount / PRAYER_META.length) * 100)
+  const completedCount = dynamicPrayers.filter((p) => dayRecord[p.id]).length
+  const remainingCount = dynamicPrayers.length - completedCount
+  const progressPct = Math.round((completedCount / dynamicPrayers.length) * 100)
 
   const togglePrayer = (prayerId) => {
     setRecords((prev) => {
@@ -102,9 +114,17 @@ export default function PrayerTrackerPage({
             </div>
           </section>
 
+          {/* Sunrise (Non-obligatory) */}
+          <section className="prayer-summary-card" style={{ padding: '14px 22px' }}>
+            <div className="prayer-summary-top" style={{ marginBottom: 0 }}>
+              <span className="prayer-row__name">Sunrise</span>
+              <span className="dash-badge">{sunrise}</span>
+            </div>
+          </section>
+
           {/* Five Daily Prayers List */}
           <section className="prayer-list-card" aria-label="Five daily prayers">
-            {PRAYER_META.map((prayer) => {
+            {dynamicPrayers.map((prayer) => {
               const isDone = dayRecord[prayer.id]
               return (
                 <div

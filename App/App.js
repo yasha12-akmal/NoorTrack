@@ -6,16 +6,17 @@ import { NavigationContainer, StackActions } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { SidebarProvider } from './src/components/MobileSidebar'
+import { SidebarProvider, useSidebar } from './src/components/MobileSidebar'
 import { COLORS } from './src/theme/tokens'
+import { clearSession } from './src/utils/storage'
 
 import SplashScreen from './src/screens/SplashScreen'
 import OnboardingScreen from './src/screens/OnboardingScreen'
 import AuthScreen from './src/screens/AuthScreen'
-import PrayerHistoryScreen from './src/screens/PrayerHistoryScreen'
 import HomeScreen from './src/screens/HomeScreen'
 import PrayerTrackerScreen from './src/screens/PrayerTrackerScreen'
 import HabitTrackerScreen from './src/screens/HabitTrackerScreen'
+import TasbeehScreen from './src/screens/TasbeehScreen'
 import StreaksScreen from './src/screens/StreaksScreen'
 import MoreMenuScreen from './src/screens/MoreMenuScreen'
 import CalendarScreen from './src/screens/CalendarScreen'
@@ -31,14 +32,14 @@ const TAB_ICONS = {
   Prayers: { active: 'moon', inactive: 'moon-outline' },
   Habits: { active: 'checkmark-circle', inactive: 'checkmark-circle-outline' },
   Streaks: { active: 'flame', inactive: 'flame-outline' },
-  More: { active: 'grid', inactive: 'grid-outline' },
+  Menu: { active: 'menu', inactive: 'menu-outline' },
 }
 
 function MoreStackNavigator({ onLogout, onProfileUpdate }) {
   return (
     <MoreStack.Navigator screenOptions={{ headerShown: false }}>
       <MoreStack.Screen name="MoreMenu" component={MoreMenuScreen} />
-      <MoreStack.Screen name="PrayerHistory" component={PrayerHistoryScreen} />
+      <MoreStack.Screen name="Tasbeeh" component={TasbeehScreen} />
       <MoreStack.Screen name="Calendar" component={CalendarScreen} />
       <MoreStack.Screen name="Reminders" component={RemindersScreen} />
       <MoreStack.Screen name="Profile">
@@ -56,6 +57,7 @@ function MoreStackNavigator({ onLogout, onProfileUpdate }) {
 
 function MainTabs({ userName, onLogout, onProfileUpdate }) {
   const insets = useSafeAreaInsets()
+  const { openSidebar } = useSidebar()
   const bottomPad = Math.max(insets.bottom, 8)
 
   return (
@@ -64,12 +66,12 @@ function MainTabs({ userName, onLogout, onProfileUpdate }) {
         headerShown: false,
         tabBarActiveTintColor: COLORS.sage700,
         tabBarInactiveTintColor: COLORS.ink500,
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarIcon: ({ focused, color }) => {
           const iconSet = TAB_ICONS[route.name] || TAB_ICONS.Home
           return (
             <Ionicons
               name={focused ? iconSet.active : iconSet.inactive}
-              size={size || 22}
+              size={20}
               color={color}
             />
           )
@@ -77,12 +79,12 @@ function MainTabs({ userName, onLogout, onProfileUpdate }) {
         tabBarStyle: {
           backgroundColor: COLORS.cream50,
           borderTopColor: COLORS.cream300,
-          height: 58 + bottomPad,
+          height: 52 + bottomPad,
           paddingBottom: bottomPad,
-          paddingTop: 6,
+          paddingTop: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 12.5,
+          fontSize: 11.5,
           fontWeight: '700',
         },
       })}
@@ -93,7 +95,15 @@ function MainTabs({ userName, onLogout, onProfileUpdate }) {
       <Tab.Screen name="Prayers" component={PrayerTrackerScreen} />
       <Tab.Screen name="Habits" component={HabitTrackerScreen} />
       <Tab.Screen name="Streaks" component={StreaksScreen} />
-      <Tab.Screen name="More">
+      <Tab.Screen
+        name="Menu"
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault()
+            openSidebar()
+          },
+        }}
+      >
         {(props) => (
           <MoreStackNavigator
             {...props}
@@ -118,7 +128,8 @@ export default function App() {
     return null
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await clearSession()
     setUserName('')
     if (navigationRef.current) {
       navigationRef.current.dispatch(StackActions.replace('Auth'))
@@ -142,7 +153,14 @@ export default function App() {
           }}
         >
           <RootStack.Navigator screenOptions={{ headerShown: false }}>
-            <RootStack.Screen name="Splash" component={SplashScreen} />
+            <RootStack.Screen name="Splash">
+              {(props) => (
+                <SplashScreen
+                  {...props}
+                  onSessionRestored={(session) => setUserName(session.name || '')}
+                />
+              )}
+            </RootStack.Screen>
             <RootStack.Screen name="Onboarding" component={OnboardingScreen} />
             <RootStack.Screen name="Auth">
               {(props) => (

@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import * as SecureStore from 'expo-secure-store'
+import { Platform } from 'react-native'
 
 export const PRAYER_META = [
   { id: 'fajr', name: 'Fajr', time: '05:18 AM' },
@@ -17,22 +19,23 @@ export const HABIT_CATEGORIES = [
 
 export const DEFAULT_HABITS = [
   { id: 'quran', name: 'Read 4 Pages Qur’an', category: 'Quran Reading', done: false },
-  { id: 'dhikr', name: 'Morning & Evening Dhikr', category: 'Dhikr', done: true },
+  { id: 'dhikr', name: 'Morning & Evening Dhikr', category: 'Dhikr', done: false },
   { id: 'reading', name: '20 Min Beneficial Reading', category: 'Reading', done: false },
-  { id: 'routine', name: 'Drink 8 Glasses Water', category: 'Daily Routine', done: true },
+  { id: 'routine', name: 'Drink 8 Glasses Water', category: 'Daily Routine', done: false },
+  { id: 'darood', name: 'Recite Darood Sharif', category: 'Dhikr', done: false },
 ]
 
 export const DEFAULT_REMINDERS = {
   prayers: [
-    { id: 'fajr', name: 'Fajr', enabled: true, time: '05:15 AM' },
-    { id: 'dhuhr', name: 'Dhuhr', enabled: true, time: '12:25 PM' },
-    { id: 'asr', name: 'Asr', enabled: true, time: '03:40 PM' },
-    { id: 'maghrib', name: 'Maghrib', enabled: true, time: '05:50 PM' },
-    { id: 'isha', name: 'Isha', enabled: true, time: '07:20 PM' },
+    { id: 'fajr', name: 'Fajr', enabled: false, time: '05:15 AM' },
+    { id: 'dhuhr', name: 'Dhuhr', enabled: false, time: '12:25 PM' },
+    { id: 'asr', name: 'Asr', enabled: false, time: '03:40 PM' },
+    { id: 'maghrib', name: 'Maghrib', enabled: false, time: '05:50 PM' },
+    { id: 'isha', name: 'Isha', enabled: false, time: '07:20 PM' },
   ],
   habits: [
-    { id: 'adhkar', name: 'Morning Adhkar', enabled: true, time: '05:35 AM' },
-    { id: 'quran', name: 'Qur’an Reading', enabled: true, time: '06:15 PM' },
+    { id: 'adhkar', name: 'Morning Adhkar', enabled: false, time: '05:35 AM' },
+    { id: 'quran', name: 'Qur’an Reading', enabled: false, time: '06:15 PM' },
     { id: 'dhikr', name: 'Evening Dhikr', enabled: false, time: '08:30 PM' },
   ],
 }
@@ -51,6 +54,87 @@ const KEYS = {
   REMINDERS: 'noortrack_reminders_v1',
   PROFILE: 'noortrack_profile_v1',
   ACCOUNTS: 'noortrack_accounts_v1',
+  SESSION: 'noortrack_session_v1',
+  REMEMBERED_EMAIL: 'noortrack_remembered_email_v1',
+}
+
+export async function saveRememberedEmail(email, rememberMe) {
+  try {
+    if (rememberMe && email) {
+      await AsyncStorage.setItem(
+        KEYS.REMEMBERED_EMAIL,
+        email.trim().toLowerCase()
+      )
+    } else {
+      await AsyncStorage.removeItem(KEYS.REMEMBERED_EMAIL)
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function loadRememberedEmail() {
+  try {
+    return (await AsyncStorage.getItem(KEYS.REMEMBERED_EMAIL)) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function hashPassword(password) {
+  let hash = 2166136261
+  for (let i = 0; i < password.length; i += 1) {
+    hash ^= password.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return `nt_${(hash >>> 0).toString(16)}_${password.length}`
+}
+
+export async function saveSession(session, rememberMe) {
+  if (!rememberMe) {
+    await clearSession()
+    return
+  }
+  const payload = JSON.stringify({
+    name: session.name,
+    email: session.email,
+    remembered: true,
+    createdAt: Date.now(),
+  })
+  try {
+    if (Platform.OS === 'web') {
+      await AsyncStorage.setItem(KEYS.SESSION, payload)
+    } else {
+      await SecureStore.setItemAsync(KEYS.SESSION, payload)
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function loadSession() {
+  try {
+    const raw =
+      Platform.OS === 'web'
+        ? await AsyncStorage.getItem(KEYS.SESSION)
+        : await SecureStore.getItemAsync(KEYS.SESSION)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // ignore storage errors
+  }
+  return null
+}
+
+export async function clearSession() {
+  try {
+    if (Platform.OS === 'web') {
+      await AsyncStorage.removeItem(KEYS.SESSION)
+    } else {
+      await SecureStore.deleteItemAsync(KEYS.SESSION)
+    }
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function getDateKey(date = new Date()) {
@@ -84,26 +168,6 @@ export function deriveNameFromEmail(email = '') {
   return localPart.charAt(0).toUpperCase() + localPart.slice(1)
 }
 
-function buildSeedRecords() {
-  const today = new Date()
-  const seed = {}
-  const samplePatterns = [
-    { fajr: true, dhuhr: true, asr: false, maghrib: false, isha: false },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: false, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: false, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: false },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-  ]
-  samplePatterns.forEach((pattern, offset) => {
-    const dt = new Date(today)
-    dt.setDate(today.getDate() - offset)
-    seed[getDateKey(dt)] = pattern
-  })
-  return seed
-}
-
 export function getDayRecord(records, dateKey) {
   const existing = records[dateKey]
   if (existing && typeof existing === 'object') {
@@ -118,23 +182,29 @@ export function getDayRecord(records, dateKey) {
   return { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false }
 }
 
+async function getUserKey(baseKey) {
+  const profile = await loadProfile()
+  const email = profile?.email?.trim().toLowerCase() || 'guest'
+  return `${baseKey}_v2_${email}`
+}
+
 export async function loadPrayerRecords() {
   try {
-    const raw = await AsyncStorage.getItem(KEYS.PRAYERS)
+    const key = await getUserKey(KEYS.PRAYERS)
+    const raw = await AsyncStorage.getItem(key)
     if (!raw) {
-      const seeded = buildSeedRecords()
-      await AsyncStorage.setItem(KEYS.PRAYERS, JSON.stringify(seeded))
-      return seeded
+      return {}
     }
     return JSON.parse(raw)
   } catch {
-    return buildSeedRecords()
+    return {}
   }
 }
 
 export async function savePrayerRecords(records) {
   try {
-    await AsyncStorage.setItem(KEYS.PRAYERS, JSON.stringify(records))
+    const key = await getUserKey(KEYS.PRAYERS)
+    await AsyncStorage.setItem(key, JSON.stringify(records))
   } catch {
     // ignore storage errors
   }
@@ -142,9 +212,10 @@ export async function savePrayerRecords(records) {
 
 export async function loadHabits() {
   try {
-    const raw = await AsyncStorage.getItem(KEYS.HABITS)
+    const key = await getUserKey(KEYS.HABITS)
+    const raw = await AsyncStorage.getItem(key)
     if (!raw) {
-      await AsyncStorage.setItem(KEYS.HABITS, JSON.stringify(DEFAULT_HABITS))
+      await AsyncStorage.setItem(key, JSON.stringify(DEFAULT_HABITS))
       return DEFAULT_HABITS
     }
     return JSON.parse(raw)
@@ -155,7 +226,8 @@ export async function loadHabits() {
 
 export async function saveHabits(habits) {
   try {
-    await AsyncStorage.setItem(KEYS.HABITS, JSON.stringify(habits))
+    const key = await getUserKey(KEYS.HABITS)
+    await AsyncStorage.setItem(key, JSON.stringify(habits))
   } catch {
     // ignore storage errors
   }
@@ -163,9 +235,10 @@ export async function saveHabits(habits) {
 
 export async function loadReminders() {
   try {
-    const raw = await AsyncStorage.getItem(KEYS.REMINDERS)
+    const key = await getUserKey(KEYS.REMINDERS)
+    const raw = await AsyncStorage.getItem(key)
     if (!raw) {
-      await AsyncStorage.setItem(KEYS.REMINDERS, JSON.stringify(DEFAULT_REMINDERS))
+      await AsyncStorage.setItem(key, JSON.stringify(DEFAULT_REMINDERS))
       return DEFAULT_REMINDERS
     }
     return JSON.parse(raw)
@@ -176,7 +249,8 @@ export async function loadReminders() {
 
 export async function saveReminders(reminders) {
   try {
-    await AsyncStorage.setItem(KEYS.REMINDERS, JSON.stringify(reminders))
+    const key = await getUserKey(KEYS.REMINDERS)
+    await AsyncStorage.setItem(key, JSON.stringify(reminders))
   } catch {
     // ignore storage errors
   }

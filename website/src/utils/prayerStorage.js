@@ -1,3 +1,5 @@
+import { loadSession } from './authSession'
+
 export const PRAYER_META = [
   { id: 'fajr', name: 'Fajr', time: '05:18 AM' },
   { id: 'dhuhr', name: 'Dhuhr', time: '12:25 PM' },
@@ -6,7 +8,10 @@ export const PRAYER_META = [
   { id: 'isha', name: 'Isha', time: '07:20 PM' },
 ]
 
-const RECORDS_STORAGE_KEY = 'noortrack_prayer_records_v1'
+function getRecordsKey() {
+  const email = loadSession()?.email?.trim().toLowerCase() || 'guest'
+  return `noortrack_prayer_records_v2_${email}`
+}
 
 export function getDateKey(date = new Date()) {
   const y = date.getFullYear()
@@ -33,35 +38,11 @@ export function formatReadableDate(dateKey) {
   })
 }
 
-function buildSeedRecords() {
-  const today = new Date()
-  const seed = {}
-  const samplePatterns = [
-    { fajr: true, dhuhr: true, asr: false, maghrib: false, isha: false }, // today
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: false, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: false, dhuhr: true, asr: true, maghrib: true, isha: true },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: false },
-    { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-  ]
-
-  samplePatterns.forEach((pattern, offset) => {
-    const dt = new Date(today)
-    dt.setDate(today.getDate() - offset)
-    seed[getDateKey(dt)] = pattern
-  })
-
-  return seed
-}
-
 export function loadPrayerRecords() {
   try {
-    const raw = localStorage.getItem(RECORDS_STORAGE_KEY)
+    const raw = localStorage.getItem(getRecordsKey())
     if (!raw) {
-      const seeded = buildSeedRecords()
-      localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(seeded))
-      return seeded
+      return {}
     }
     const parsed = JSON.parse(raw)
     if (parsed && typeof parsed === 'object') {
@@ -70,12 +51,12 @@ export function loadPrayerRecords() {
   } catch {
     // ignore storage errors
   }
-  return buildSeedRecords()
+  return {}
 }
 
 export function savePrayerRecords(records) {
   try {
-    localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records))
+    localStorage.setItem(getRecordsKey(), JSON.stringify(records))
   } catch {
     // ignore storage errors
   }

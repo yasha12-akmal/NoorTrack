@@ -165,6 +165,7 @@ export default function ProfilePage({
                   }}
                 >
                   <option value="ISNA">ISNA (North America)</option>
+                  <option value="Karachi">Karachi (University of Islamic Sciences)</option>
                   <option value="MWL">Muslim World League</option>
                   <option value="UmmAlQura">Umm Al-Qura</option>
                 </select>

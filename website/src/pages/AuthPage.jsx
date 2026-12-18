@@ -1,29 +1,14 @@
 import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import { CheckIcon, EyeIcon, EyeOffIcon } from '../components/Icons'
-
-const ACCOUNTS_STORAGE_KEY = 'noortrack_accounts_v1'
-
-function loadAccounts() {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return []
-}
-
-function saveAccounts(accounts) {
-  try {
-    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts))
-  } catch {
-    // ignore storage errors
-  }
-}
+import {
+  hashPassword,
+  loadAccounts,
+  loadRememberedEmail,
+  saveAccounts,
+  saveRememberedEmail,
+  saveSession,
+} from '../utils/authSession'
 
 function getPasswordChecks(password) {
   return [
@@ -80,10 +65,15 @@ export default function AuthPage({
   onOpenDashboard,
 }) {
   const [mode, setMode] = useState(initialMode)
-  const [values, setValues] = useState({ name: '', email: '', password: '' })
+  const [values, setValues] = useState(() => ({
+    name: '',
+    email: loadRememberedEmail(),
+    password: '',
+  }))
   const [touched, setTouched] = useState({ name: false, email: false, password: false })
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [rememberMe, setRememberMe] = useState(() => Boolean(loadRememberedEmail()))
   const [authError, setAuthError] = useState('')
 
   useEffect(() => {
@@ -128,6 +118,7 @@ export default function AuthPage({
     }
 
     const cleanEmail = values.email.trim().toLowerCase()
+    const hashed = hashPassword(values.password)
     const accounts = loadAccounts()
     const existingAccount = accounts.find((acc) => acc.email === cleanEmail)
 
@@ -139,8 +130,9 @@ export default function AuthPage({
       const cleanName = values.name.trim()
       saveAccounts([
         ...accounts,
-        { name: cleanName, email: cleanEmail, password: values.password },
+        { name: cleanName, email: cleanEmail, passwordHash: hashed },
       ])
+      saveSession({ name: cleanName, email: cleanEmail }, true)
       if (onOpenDashboard) {
         onOpenDashboard(cleanName, cleanEmail)
       }
@@ -151,11 +143,19 @@ export default function AuthPage({
       setAuthError('No account found with this email. Please sign up first.')
       return
     }
-    if (existingAccount.password !== values.password) {
+    const matchesHash = existingAccount.passwordHash
+      ? existingAccount.passwordHash === hashed
+      : existingAccount.password === values.password
+    if (!matchesHash) {
       setAuthError('Incorrect password. Please try again.')
       return
     }
 
+    saveRememberedEmail(existingAccount.email, rememberMe)
+    saveSession(
+      { name: existingAccount.name, email: existingAccount.email },
+      rememberMe
+    )
     if (onOpenDashboard) {
       onOpenDashboard(existingAccount.name, existingAccount.email)
     }
@@ -328,6 +328,17 @@ export default function AuthPage({
                       </li>
                     ))}
                   </ul>
+                )}
+                {mode === 'signin' && (
+                  <label className="remember-row">
+                    <input
+                      type="checkbox"
+                      className="remember-checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span>Remember Me</span>
+                  </label>
                 )}
               </div>
 

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
+  Animated,
   Modal,
   Pressable,
   ScrollView,
@@ -9,8 +10,8 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { BrandLogo, CheckIcon, FlameIcon } from './Icons'
-import { COLORS, RADII } from '../theme/tokens'
+import { BrandLogo } from './Icons'
+import { COLORS, RADII, SHADOWS } from '../theme/tokens'
 
 const SidebarContext = createContext({
   openSidebar: () => {},
@@ -22,65 +23,35 @@ export function useSidebar() {
 }
 
 const MENU_ITEMS = [
-  { key: 'Home', label: 'Home (Today)', tab: 'Home', icon: 'home' },
-  { key: 'Prayers', label: 'Prayer Tracker', tab: 'Prayers', icon: 'check' },
-  { key: 'Habits', label: 'Habit Tracker', tab: 'Habits', icon: 'check' },
-  { key: 'Streaks', label: 'Streaks & Badges', tab: 'Streaks', icon: 'flame' },
+  { key: 'Home', label: 'Dashboard', tab: 'Home' },
+  { key: 'Prayers', label: 'Daily Prayer Tracker', tab: 'Prayers' },
+  { key: 'Habits', label: 'Habit Tracker', tab: 'Habits' },
   {
-    key: 'PrayerHistory',
-    label: 'Prayer History',
-    tab: 'More',
-    screen: 'PrayerHistory',
-    icon: 'check',
+    key: 'Tasbeeh',
+    label: 'Tasbeeh',
+    tab: 'Menu',
+    screen: 'Tasbeeh',
+  },
+  { key: 'Streaks', label: 'Streaks & Badges', tab: 'Streaks' },
+  {
+    key: 'Reminders',
+    label: 'Reminders',
+    tab: 'Menu',
+    screen: 'Reminders',
   },
   {
     key: 'Calendar',
     label: 'Calendar',
-    tab: 'More',
+    tab: 'Menu',
     screen: 'Calendar',
-    icon: 'home',
-  },
-  {
-    key: 'Reminders',
-    label: 'Reminders',
-    tab: 'More',
-    screen: 'Reminders',
-    icon: 'flame',
   },
   {
     key: 'Profile',
     label: 'Profile & Settings',
-    tab: 'More',
+    tab: 'Menu',
     screen: 'Profile',
-    icon: 'home',
   },
 ]
-
-function SidebarIcon({ type, active }) {
-  const color = active ? COLORS.cream50 : COLORS.sage700
-  if (type === 'flame') return <FlameIcon size={18} color={color} />
-  if (type === 'check') return <CheckIcon size={16} color={color} />
-  return <BrandLogo size={18} color={color} />
-}
-
-export function SidebarMenuButton() {
-  const { openSidebar } = useSidebar()
-  return (
-    <TouchableOpacity
-      style={styles.menuBtn}
-      onPress={openSidebar}
-      accessibilityRole="button"
-      accessibilityLabel="Open navigation menu"
-    >
-      <View style={styles.menuLines}>
-        <View style={styles.menuLine} />
-        <View style={styles.menuLine} />
-        <View style={styles.menuLine} />
-      </View>
-      <Text style={styles.menuBtnText}>Menu</Text>
-    </TouchableOpacity>
-  )
-}
 
 export function SidebarProvider({
   navigationRef,
@@ -90,12 +61,30 @@ export function SidebarProvider({
   children,
 }) {
   const [visible, setVisible] = useState(false)
+  const slideAnim = useRef(new Animated.Value(-270)).current
 
   const openSidebar = () => setVisible(true)
-  const closeSidebar = () => setVisible(false)
+  const closeSidebar = () => {
+    Animated.timing(slideAnim, {
+      toValue: -270,
+      duration: 200,
+      useNativeDriver: true,
+    }).start(() => setVisible(false))
+  }
+
+  useEffect(() => {
+    if (visible) {
+      slideAnim.setValue(-270)
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: true,
+      }).start()
+    }
+  }, [visible, slideAnim])
 
   const handleSelect = (item) => {
-    setVisible(false)
+    closeSidebar()
     if (!navigationRef?.current) return
     if (item.screen) {
       navigationRef.current.navigate('MainTabs', {
@@ -117,76 +106,99 @@ export function SidebarProvider({
       <Modal
         visible={visible}
         transparent
-        animationType="fade"
+        animationType="none"
         onRequestClose={closeSidebar}
       >
         <View style={styles.overlay}>
-          <SafeAreaView style={styles.drawer} edges={['top', 'bottom']}>
-            <View style={styles.drawerHeader}>
-              <View style={styles.brandRow}>
-                <View style={styles.brandMark}>
-                  <BrandLogo size={20} color={COLORS.cream50} />
-                </View>
-                <View>
-                  <Text style={styles.brandTitle}>NoorTrack</Text>
-                  <Text style={styles.brandSub}>Daily Rhythm</Text>
-                </View>
+          <Animated.View
+            style={[
+              styles.drawerWrap,
+              { transform: [{ translateX: slideAnim }] },
+            ]}
+          >
+            <SafeAreaView style={styles.drawer} edges={['top', 'bottom']}>
+              <View style={styles.drawerHeader}>
+                <TouchableOpacity
+                  style={styles.brandRow}
+                  onPress={() => handleSelect(MENU_ITEMS[0])}
+                  accessibilityRole="button"
+                  accessibilityLabel="Go to Dashboard"
+                >
+                  <View style={styles.brandMark}>
+                    <BrandLogo size={20} color={COLORS.cream50} />
+                  </View>
+                  <View>
+                    <Text style={styles.brandTitle}>NoorTrack</Text>
+                    <Text style={styles.brandSub}>Daily Rhythm</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.closeBtn}
+                  onPress={closeSidebar}
+                  accessibilityLabel="Close menu"
+                >
+                  <Text style={styles.closeText}>✕</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                style={styles.closeBtn}
-                onPress={closeSidebar}
-                accessibilityLabel="Close menu"
-              >
-                <Text style={styles.closeText}>✕</Text>
-              </TouchableOpacity>
-            </View>
 
-            <ScrollView style={styles.navList} showsVerticalScrollIndicator={false}>
-              {MENU_ITEMS.map((item) => {
-                const isActive = activeRouteName === item.key
-                return (
-                  <TouchableOpacity
-                    key={item.key}
-                    style={[styles.navItem, isActive && styles.navItemActive]}
-                    onPress={() => handleSelect(item)}
-                  >
-                    <SidebarIcon type={item.icon} active={isActive} />
-                    <Text
+              <ScrollView
+                style={styles.navList}
+                showsVerticalScrollIndicator={false}
+              >
+                {MENU_ITEMS.map((item) => {
+                  const isActive = activeRouteName === item.key
+                  return (
+                    <TouchableOpacity
+                      key={item.key}
                       style={[
-                        styles.navLabel,
-                        isActive && styles.navLabelActive,
+                        styles.navItem,
+                        isActive && styles.navItemActive,
                       ]}
+                      onPress={() => handleSelect(item)}
                     >
-                      {item.label}
-                    </Text>
-                  </TouchableOpacity>
-                )
-              })}
-            </ScrollView>
+                      <View
+                        style={[
+                          styles.navDot,
+                          isActive && styles.navDotActive,
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.navLabel,
+                          isActive && styles.navLabelActive,
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  )
+                })}
+              </ScrollView>
 
-            <View style={styles.drawerFooter}>
-              <View style={styles.userRow}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{initial}</Text>
+              <View style={styles.drawerFooter}>
+                <View style={styles.userRow}>
+                  <View style={styles.avatar}>
+                    <Text style={styles.avatarText}>{initial}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.userName} numberOfLines={1}>
+                      {displayName}
+                    </Text>
+                    <Text style={styles.userRole}>Active Member</Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.userName} numberOfLines={1}>
-                    {displayName}
-                  </Text>
-                  <Text style={styles.userRole}>Active Member</Text>
-                </View>
+                <TouchableOpacity
+                  style={styles.logoutBtn}
+                  onPress={() => {
+                    closeSidebar()
+                    if (onLogout) onLogout()
+                  }}
+                >
+                  <Text style={styles.logoutText}>Log Out</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                style={styles.logoutBtn}
-                onPress={() => {
-                  setVisible(false)
-                  if (onLogout) onLogout()
-                }}
-              >
-                <Text style={styles.logoutText}>Log Out</Text>
-              </TouchableOpacity>
-            </View>
-          </SafeAreaView>
+            </SafeAreaView>
+          </Animated.View>
 
           <Pressable style={styles.backdrop} onPress={closeSidebar} />
         </View>
@@ -196,27 +208,6 @@ export function SidebarProvider({
 }
 
 const styles = StyleSheet.create({
-  menuBtn: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: RADII.sm,
-    backgroundColor: COLORS.cream50,
-    borderWidth: 1,
-    borderColor: COLORS.cream300,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    alignSelf: 'flex-start',
-    marginBottom: 12,
-  },
-  menuLines: { gap: 3.5 },
-  menuLine: {
-    width: 16,
-    height: 2,
-    backgroundColor: COLORS.ink900,
-    borderRadius: 1,
-  },
-  menuBtnText: { fontSize: 15, fontWeight: '700', color: COLORS.ink900 },
   overlay: {
     flex: 1,
     flexDirection: 'row',
@@ -225,8 +216,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(24, 34, 27, 0.38)',
   },
+  drawerWrap: {
+    width: 268,
+    height: '100%',
+  },
   drawer: {
-    width: 270,
+    flex: 1,
     backgroundColor: COLORS.cream50,
     borderRightWidth: 1,
     borderRightColor: COLORS.cream300,
@@ -238,32 +233,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: 16,
+    paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.cream300,
     marginBottom: 12,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandMark: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: COLORS.sage700,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandTitle: { fontSize: 19, fontWeight: '700', color: COLORS.ink900 },
+  brandTitle: { fontSize: 20, fontWeight: '700', color: COLORS.ink900 },
   brandSub: { fontSize: 12, fontWeight: '600', color: COLORS.sage700 },
   closeBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 40,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeText: { fontSize: 18, fontWeight: '700', color: COLORS.ink700 },
   navList: { flex: 1 },
   navItem: {
-    minHeight: 46,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -273,8 +268,18 @@ const styles = StyleSheet.create({
   },
   navItemActive: {
     backgroundColor: COLORS.sage700,
+    ...SHADOWS.card,
   },
-  navLabel: { fontSize: 16, fontWeight: '700', color: COLORS.ink700 },
+  navDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#9BA59E',
+  },
+  navDotActive: {
+    backgroundColor: COLORS.cream50,
+  },
+  navLabel: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink700 },
   navLabelActive: { color: COLORS.cream50 },
   drawerFooter: {
     borderTopWidth: 1,

@@ -2,11 +2,18 @@ import { useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { BrandLogo } from '../components/Icons'
 import { COLORS, RADII } from '../theme/tokens'
+import { loadSession } from '../utils/storage'
 
-export default function SplashScreen({ navigation }) {
+export default function SplashScreen({ navigation, onSessionRestored }) {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace('Onboarding')
+    const timer = setTimeout(async () => {
+      const session = await loadSession()
+      if (session?.email) {
+        if (onSessionRestored) onSessionRestored(session)
+        navigation.replace('MainTabs')
+      } else {
+        navigation.replace('Onboarding')
+      }
     }, 1600)
     return () => clearTimeout(timer)
   }, [navigation])

@@ -1,28 +1,32 @@
 import { useState } from 'react'
 import { BrandLogo } from '../components/Icons'
+import { loadSession } from '../utils/authSession'
 
-const REMINDERS_STORAGE_KEY = 'noortrack_reminders_v1'
+function getRemindersKey() {
+  const email = loadSession()?.email?.trim().toLowerCase() || 'guest'
+  return `noortrack_reminders_v2_${email}`
+}
 
 const DEFAULT_REMINDERS = {
   prayers: [
-    { id: 'fajr', name: 'Fajr', enabled: true, time: '05:15' },
-    { id: 'dhuhr', name: 'Dhuhr', enabled: true, time: '12:25' },
-    { id: 'asr', name: 'Asr', enabled: true, time: '15:40' },
-    { id: 'maghrib', name: 'Maghrib', enabled: true, time: '17:50' },
-    { id: 'isha', name: 'Isha', enabled: true, time: '19:20' },
+    { id: 'fajr', name: 'Fajr', enabled: false, time: '05:15' },
+    { id: 'dhuhr', name: 'Dhuhr', enabled: false, time: '12:25' },
+    { id: 'asr', name: 'Asr', enabled: false, time: '15:40' },
+    { id: 'maghrib', name: 'Maghrib', enabled: false, time: '17:50' },
+    { id: 'isha', name: 'Isha', enabled: false, time: '19:20' },
   ],
   habits: [
-    { id: 'adhkar', name: 'Morning Adhkar', enabled: true, time: '05:35' },
-    { id: 'quran', name: 'Qur’an Reading', enabled: true, time: '18:15' },
+    { id: 'adhkar', name: 'Morning Adhkar', enabled: false, time: '05:35' },
+    { id: 'quran', name: 'Qur’an Reading', enabled: false, time: '18:15' },
     { id: 'dhikr', name: 'Evening Dhikr', enabled: false, time: '20:30' },
   ],
 }
 
 function loadReminders() {
   try {
-    const raw = localStorage.getItem(REMINDERS_STORAGE_KEY)
+    const raw = localStorage.getItem(getRemindersKey())
     if (!raw) {
-      localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(DEFAULT_REMINDERS))
+      localStorage.setItem(getRemindersKey(), JSON.stringify(DEFAULT_REMINDERS))
       return DEFAULT_REMINDERS
     }
     const parsed = JSON.parse(raw)
@@ -47,7 +51,7 @@ export default function RemindersPage({
   const persist = (next) => {
     setReminders(next)
     try {
-      localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(next))
+      localStorage.setItem(getRemindersKey(), JSON.stringify(next))
       setSavedNotice('Reminder preferences saved.')
     } catch {
       // ignore storage errors

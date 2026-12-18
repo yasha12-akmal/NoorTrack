@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { clearSession, loadSession } from './utils/authSession'
 import AppLayout from './components/AppLayout'
 import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import PrayerTrackerPage from './pages/PrayerTrackerPage'
-import PrayerHistoryPage from './pages/PrayerHistoryPage'
 import HabitTrackerPage from './pages/HabitTrackerPage'
+import TasbeehPage from './pages/TasbeehPage'
 import StreaksPage from './pages/StreaksPage'
 import RemindersPage from './pages/RemindersPage'
 import CalendarPage from './pages/CalendarPage'
@@ -18,9 +19,28 @@ import ProfilePage, {
 
 export default function App() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [authMode, setAuthMode] = useState('signup')
-  const [userName, setUserName] = useState(() => loadProfile().name)
-  const [userEmail, setUserEmail] = useState(() => loadProfile().email)
+  const [userName, setUserName] = useState(
+    () => loadSession()?.name || loadProfile().name
+  )
+  const [userEmail, setUserEmail] = useState(
+    () => loadSession()?.email || loadProfile().email
+  )
+
+  useEffect(() => {
+    const activeSession = loadSession()
+    if (activeSession?.email && (location.pathname === '/' || location.pathname === '/auth')) {
+      setUserName(activeSession.name || '')
+      setUserEmail(activeSession.email)
+      navigate('/dashboard', { replace: true })
+    }
+  }, [])
+
+  const handleLogout = () => {
+    clearSession()
+    handleOpenAuth('signin')
+  }
 
   const handleNavigateHome = (sectionId = null) => {
     navigate('/')
@@ -66,7 +86,7 @@ export default function App() {
   }
 
   const wrapWithSidebar = (page) => (
-    <AppLayout userName={userName} onLogout={() => handleNavigateHome()}>
+    <AppLayout userName={userName} onLogout={handleLogout}>
       {page}
     </AppLayout>
   )
@@ -116,17 +136,6 @@ export default function App() {
           <PrayerTrackerPage
             onNavigateHome={handleNavigateHome}
             onOpenDashboard={() => goTo('/dashboard')}
-            onOpenHistory={() => goTo('/prayer-history')}
-          />
-        )}
-      />
-      <Route
-        path="/prayer-history"
-        element={wrapWithSidebar(
-          <PrayerHistoryPage
-            onNavigateHome={handleNavigateHome}
-            onOpenDashboard={() => goTo('/dashboard')}
-            onOpenTracker={() => goTo('/prayer-tracker')}
           />
         )}
       />
@@ -139,6 +148,10 @@ export default function App() {
             onOpenStreaks={() => goTo('/streaks')}
           />
         )}
+      />
+      <Route
+        path="/tasbeeh"
+        element={wrapWithSidebar(<TasbeehPage userEmail={userEmail} />)}
       />
       <Route
         path="/streaks"
@@ -179,7 +192,7 @@ export default function App() {
             userEmail={userEmail}
             onOpenDashboard={() => goTo('/dashboard')}
             onOpenReminders={() => goTo('/reminders')}
-            onLogout={() => handleNavigateHome()}
+            onLogout={handleLogout}
             onProfileUpdate={(name, email) => {
               setUserName(name)
               setUserEmail(email)

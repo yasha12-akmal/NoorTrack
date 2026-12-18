@@ -68,8 +68,6 @@ export default function CalendarPage({
       if (completed === 5) status = 'completed'
       else if (completed > 0) status = 'partial'
       else status = 'missed'
-    } else if (key < todayKey) {
-      status = 'missed'
     }
     cells.push({ empty: false, day, key, status, completed })
   }

@@ -203,6 +203,142 @@
   color: var(--ink-700);
 }
 
+/* Live Clock & Qibla Compass */
+.clock-big-time {
+  font-family: var(--font-display);
+  font-size: 2.55rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.qibla-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.qibla-info {
+  flex: 1;
+}
+
+.qibla-degrees {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin: 4px 0;
+}
+
+.qibla-compass {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background-color: var(--sage-50);
+  border: 2px solid var(--sage-400);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.qibla-compass__n {
+  position: absolute;
+  top: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.qibla-compass__makkah {
+  position: absolute;
+  bottom: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sage-800);
+  text-transform: uppercase;
+}
+
+.qibla-needle-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 18px;
+  transition: transform 0.35s ease;
+}
+
+.qibla-needle {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 36px solid var(--sage-700);
+}
+
+.qibla-center-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--amber-500);
+  z-index: 2;
+}
+
+/* Next Prayer Countdown */
+.next-prayer-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.next-prayer-name {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin: 4px 0;
+}
+
+.next-prayer-countdown {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--sage-700);
+  background-color: var(--sage-50);
+  border: 1px solid var(--sage-200);
+  padding: 12px 24px;
+  border-radius: var(--radius-lg);
+}
+
+/* Ayah & Daily Reminder */
+.ayah-arabic {
+  font-size: 1.75rem;
+  line-height: 1.8;
+  color: var(--sage-800);
+  text-align: right;
+  margin-bottom: 12px;
+}
+
+.ayah-translation {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink-900);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.reminder-body {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink-700);
+  margin-bottom: 12px;
+}
+
 @media (max-width: 900px) {
   .dashboard-stats-grid,
   .dashboard-main-grid {

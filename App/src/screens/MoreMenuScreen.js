@@ -4,9 +4,9 @@ import { COLORS, RADII } from '../theme/tokens'
 
 const MORE_ITEMS = [
   {
-    route: 'PrayerHistory',
-    title: 'Prayer History',
-    desc: 'View completed & missed prayers with weekly/monthly stats',
+    route: 'Tasbeeh',
+    title: 'Tasbeeh',
+    desc: 'Count daily dhikr with targets and saved progress',
   },
   {
     route: 'Calendar',

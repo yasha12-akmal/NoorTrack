@@ -10,6 +10,7 @@ import './styles/prayers.css'
 import './styles/habits.css'
 import './styles/extraScreens.css'
 import './styles/sidebar.css'
+import './styles/tasbeeh.css'
 import App from './App'
 
 createRoot(document.getElementById('root')).render(

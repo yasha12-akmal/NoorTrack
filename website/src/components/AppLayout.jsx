@@ -5,8 +5,8 @@ import { BrandLogo, CloseIcon, MenuIcon } from './Icons'
 const SIDEBAR_LINKS = [
   { path: '/dashboard', label: 'Dashboard' },
   { path: '/prayer-tracker', label: 'Daily Prayer Tracker' },
-  { path: '/prayer-history', label: 'Prayer History' },
   { path: '/habits', label: 'Habit Tracker' },
+  { path: '/tasbeeh', label: 'Tasbeeh' },
   { path: '/streaks', label: 'Streaks & Badges' },
   { path: '/reminders', label: 'Reminders' },
   { path: '/calendar', label: 'Calendar' },
